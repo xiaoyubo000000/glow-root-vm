@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>辉光安全测评台</title>
+<style>
+/* 兼容版：无 CSS 变量 / 无滤镜 / 无 clip / 无动画 / 无 JS 依赖 */
+body{margin:0;padding:0 16px 50px;background:#080b12;color:#e8ebf2;
+ font-family:sans-serif;line-height:1.75;font-size:15px}
+.wrap{max-width:840px;margin:0 auto}
+h1{font-size:30px;color:#9db8ff;margin:26px 0 6px;font-weight:bold}
+.lead{color:#8f99ad;font-size:15px;margin-bottom:20px}
+h2{font-size:19px;color:#7fe9dc;margin:36px 0 10px;font-weight:bold;
+ padding-left:10px;border-left:3px solid #4f8cff}
+p{margin:9px 0}
+a{color:#8fb0ff}
+.card{background:#141922;border:1px solid #2b3346;border-radius:12px;
+ padding:16px;margin:12px 0}
+.card .t{font-size:17px;font-weight:bold;color:#e8ebf2;margin-bottom:4px}
+.card .d{color:#8f99ad;font-size:14px;margin-bottom:12px}
+.btn{display:inline-block;background:#2f5fd0;color:#ffffff;text-decoration:none;
+ padding:9px 16px;border-radius:8px;font-size:14px;font-weight:bold;margin:4px 6px 4px 0}
+.btn2{display:inline-block;background:#2b313d;color:#c3cade;text-decoration:none;
+ padding:9px 16px;border-radius:8px;font-size:14px;margin:4px 6px 4px 0;border:1px solid #3a4252}
+.warn{background:#2a1418;border:1px solid #59232b;border-radius:12px;padding:16px;margin:14px 0}
+.warn strong{color:#ff6b78}
+.info{background:#141d2e;border:1px solid #26405e;border-radius:12px;padding:16px;margin:14px 0}
+.step{background:#141922;border-left:3px solid #4f8cff;border-radius:8px;padding:13px 15px;margin:10px 0}
+.step b{color:#7fe9dc}
+.tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:10px;
+ background:#123832;color:#2ec4b6;margin-left:6px}
+code{background:#0f131b;color:#7fe9dc;padding:1px 5px;border-radius:4px;font-size:13px}
+ul{margin:8px 0 8px 20px}li{margin:6px 0}
+.term{background:#0a0d14;border:1px solid #2b3346;border-radius:10px;padding:13px;font-size:12.5px;
+ font-family:monospace;color:#8f99ad;white-space:pre-wrap;line-height:1.8}
+.term b{color:#2ec4b6}.term i{color:#7fe9dc;font-style:normal}.term em{color:#ffb020;font-style:normal}
+footer{margin-top:40px;padding-top:18px;border-top:1px solid #2b3346;color:#6f7a8d;font-size:12.5px}
+.bad{background:#3a1c1c;border:1px solid #6b2b2b;color:#ffb0b0;padding:10px 14px;border-radius:8px;font-size:13px;margin:12px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>辉光安全测评台</h1>
+<div class="lead">在隔离的安卓虚拟机里跑可疑 APK —— 而不是拿你的主力机去赌。</div>
+
+<div class="info">
+<b>本页不提供任何 APK 下载。</b>三个链接全部指向官方域名，你在自己的设备上安装。网上那些号称「一键 root 测评神器」的安装包，本身就是最大的风险源。
+</div>
+
+<div class="warn">
+<strong>⚠ 先读这段，看完再动手</strong>
+<p>把来源不明的 APK 直接装进日常用的手机，等于把家门钥匙交给陌生人自己挑房间。它要的可能是：</p>
+<ul>
+<li><b>通讯录和短信</b>——拿到就能冒充你、骗你联系人</li>
+<li><b>账号登录态</b>——微信、QQ、支付宝的 token 本地可读，不用知道密码就能直接登</li>
+<li><b>短信验证码</b>——能拦截，就能改绑、能转走钱</li>
+<li><b>无障碍权限</b>——一旦给出去，它能替你点屏幕、读屏幕，包括银行 App 里的余额</li>
+<li><b>文件全盘</b>——相册、证件照、聊天备份，一次打包上传</li>
+</ul>
+<p>恶意样本常在<b>拿到权限那一刻才发作</b>，卸载 App 没用，东西早传出去了。虚拟机的意义是：<b>让它以为自己在真机上，其实摸到的全是假的</b>。测完删掉整台虚拟机，宿主一点不沾。</p>
+</div>
+
+<h2>要装的三样东西</h2>
+
+<div class="card">
+<div class="t">① VMOS<span class="tag">虚拟机本体</span></div>
+<div class="d">独立的安卓虚拟空间，设置里可一键开启 Root / Magisk，真机不 root、不刷机。</div>
+<a class="btn" href="https://app.vmos.com/" target="_blank">↓ VMOS 官网下载</a>
+</div>
+
+<div class="card">
+<div class="t">② MT 管理器<span class="tag">文件管理 + APK 逆向</span></div>
+<div class="d">官网最新版，装进虚拟机用。能看 AndroidManifest、权限清单、dex，判断样本要什么权限。</div>
+<a class="btn" href="https://mt2.cn/download/" target="_blank">↓ MT 官网下载</a>
+</div>
+
+<div class="card">
+<div class="t">③ 游龙工具<span class="tag">安全防护 / 风险巡检</span></div>
+<div class="d">官网标注「免 Root」：广告拦截、护盾巡检靠无障碍 + 内置特权内核就能跑。但<b>防格机、强制停止、应用冻结</b>需要更高权限——真机上得额外配 Shizuku，<b>而本测评机已开 root，直接能用满</b>。</div>
+<a class="btn" href="https://youlong.icu/" target="_blank">↓ 游龙官网下载</a>
+<a class="btn2" href="https://www.youlongtool.cn/article-howto.html" target="_blank">使用指南</a>
+</div>
+
+<h2>五步搭好测评机</h2>
+
+<div class="step"><b>第 1 步 · 装 VMOS，建一台虚拟机</b>
+<p>系统版本选 <code>Android 7.1</code> 兼容性最好，要测新架构样本再建一台 <code>Android 12/15</code>。内存至少 4GB，存储留 10GB 以上。</p></div>
+
+<div class="step"><b>第 2 步 · 开 Root（关键）</b>
+<p>进虚拟机<b>系统设置 → Root 模式</b>打开，Magisk 也在这里一键开启。样本很多行为只在拿到 root 后才暴露；<b>游龙的防格机 / 强停等深度功能也依赖它</b>。<b>这一步只影响虚拟机内部，真机不动。</b></p></div>
+
+<div class="step"><b>第 3 步 · 立刻拍快照</b>
+<p>干净状态拍快照，命名 <code>clean</code>。测完一键回滚，环境复位，比重装快一百倍。</p></div>
+
+<div class="step"><b>第 4 步 · 把 MT 和游龙装进虚拟机</b>
+<p>用 VMOS 的「导入到虚拟机」传进去安装。<b>不要装在真机上</b>，MT 这种强权限工具放隔离环境更合适。游龙的授权文件别用你真机那份。</p></div>
+
+<div class="step"><b>第 5 步 · 断网，然后丢样本进去</b>
+<p>关掉虚拟机网络。可疑 APK 导入 → 用 MT 先看权限清单 → 再安装运行 → 观察行为。<b>完事回滚到 clean 快照。</b></p></div>
+
+<div class="term"><i>$</i> vmos 导入可疑样本.apk
+<b>[✓]</b> 已挂载到隔离空间 /data/local/tmp/
+<i>$</i> mt2 解析 AndroidManifest
+    <em>READ_CONTACTS</em>        高危
+    <em>RECEIVE_SMS</em>          高危
+    <em>BIND_ACCESSIBILITY</em>    高危
+<i>$</i> svc wifi disable &amp;&amp; svc data disable
+<b>[✓]</b> 网络已切断，样本无出口
+<i>$</i> am start 样本主入口
+<b>[✓]</b> 行为已记录，回滚快照 clean</div>
+
+<h2>临时 Root 工具箱</h2>
+
+<div class="bad">
+<b>这一节和上面的测评流程是两件事，别混着看。</b>上面讲的是防守——把可疑样本关进笼子；这一节讲的是折腾——在自己的设备上拿 root 权限。看完测评教程直接往下跳到「三条红线」就行，不影响使用。
+</div>
+
+<p>这一节写给<b>想体验 root、但又不敢解 BL 锁的小白</b>：不想刷机、不想变砖、不想丢保修，只想看看 root 到底能干什么。下面三种做法，风险标在各自名下。</p>
+
+<div class="card">
+<div class="t">做法一 · VMOS 内置 Root<span class="tag">最推荐</span></div>
+<div class="d">就是第 2 步那个开关。虚拟机里拿到完整 root，真机一点不碰，出问题删虚拟机。<b>对「只想体验」的人来说，这个就是终点，不需要别的。</b></div>
+</div>
+
+<div class="card">
+<div class="t">做法二 · Shizuku<span class="tag">shell 级</span></div>
+<div class="d">靠系统自带 adb 通道授权，<b>不是真 root</b>——拿不到 uid 0，改不了系统分区。优点是免解锁、可随时撤销、不会熔断。MT 管理器和游龙都支持它。</div>
+</div>
+
+<div class="card">
+<div class="t">做法三 · 漏洞提权<span class="tag">不提供</span></div>
+<div class="d">网上流传的「一键 root」安装包，绝大多数是改包木马：要你关 Play 保护、要无障碍权限、要通讯录。且依赖未修补漏洞，一次 OTA 就失效，还可能留下后门卸不掉。<b>本页不提供、也不会有任何下载链接。</b></div>
+</div>
+
+<div class="warn">
+<strong>root 的代价，重启不能撤销</strong>
+<ul>
+<li><b>银行 / 支付类会拒运行。</b>多数金融 App 检测到 root 或已解锁的 bootloader 就直接退出，不是你能绕过的。</li>
+<li><b>Knox / 熔断类计数器不可逆。</b>三星刷机后保修相关标记永久改变，华为、小米的类似机制同理。</li>
+<li><b>OTA 升级可能失败甚至变砖。</b>system 分区被动过，系统更新经常卡在开机动画。</li>
+<li><b>解 BL 锁会清空全盘。</b>这是解锁动作本身的要求，不是副作用，数据先备份。</li>
+</ul>
+<p>「临时」失效的是<b>权限</b>，不是<b>后果</b>。权限可以撤回，熔断和保修记录撤不回。</p>
+</div>
+
+<div class="info">
+<b>一句实话：</b>如果你只是好奇 root 能干什么，在 VMOS 里玩就够了，零成本零风险。真要在真机上弄，等你把上面这些风险搞明白了再决定——那时候你也不需要这种教程了。
+</div>
+
+<h2>三条红线</h2>
+<ul>
+<li><b>虚拟机里不要登真实账号。</b>微信、QQ、支付宝一律不登，要测就注册空号。登了真号，隔离就白做了。</li>
+<li><b>不要把真机的照片、通讯录、文件导进去。</b>样本读到的越少，你越清楚它到底想干什么。</li>
+<li><b>全程断网。</b>样本最想要的就是网络出口，断网能摁住它绝大多数窃取行为。</li>
+</ul>
+
+<h2>看不出问题 ≠ 安全</h2>
+<p>样本会检测自己是不是在模拟器里——查不到通讯录、通话记录、装的应用太少，它可能<b>直接装死不发作</b>。「跑起来没异常」不能当结论。真要深入，得往虚拟机里塞假联系人、假短信、装一批常见 App 的空壳，让它以为自己得手了。这是进阶活，先跑通五步再说。</p>
+
+<footer>
+本页仅用于安全研究与学习。虚拟机存在理论逃逸面，宿主设备请勿存放敏感数据、不要登录主力账号。<br>
+提供的下载链接均为对应软件的官方域名；本页不托管、不修改任何第三方安装包，<b>不提供任何漏洞提权工具</b>。<br>
+游龙工具为独立第三方项目，按其自身许可证分发，与本页作者无关。
+</footer>
+
+</div>
+</body>
+</html>
