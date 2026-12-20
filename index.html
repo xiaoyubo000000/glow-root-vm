@@ -2,169 +2,453 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>辉光安全测评台</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>辉光安全测评台 · 用虚拟机测可疑 APK，别拿主力机赌</title>
 <style>
-/* 兼容版：无 CSS 变量 / 无滤镜 / 无 clip / 无动画 / 无 JS 依赖 */
-body{margin:0;padding:0 16px 50px;background:#080b12;color:#e8ebf2;
- font-family:sans-serif;line-height:1.75;font-size:15px}
-.wrap{max-width:840px;margin:0 auto}
-h1{font-size:30px;color:#9db8ff;margin:26px 0 6px;font-weight:bold}
-.lead{color:#8f99ad;font-size:15px;margin-bottom:20px}
-h2{font-size:19px;color:#7fe9dc;margin:36px 0 10px;font-weight:bold;
- padding-left:10px;border-left:3px solid #4f8cff}
-p{margin:9px 0}
-a{color:#8fb0ff}
-.card{background:#141922;border:1px solid #2b3346;border-radius:12px;
- padding:16px;margin:12px 0}
-.card .t{font-size:17px;font-weight:bold;color:#e8ebf2;margin-bottom:4px}
-.card .d{color:#8f99ad;font-size:14px;margin-bottom:12px}
-.btn{display:inline-block;background:#2f5fd0;color:#ffffff;text-decoration:none;
- padding:9px 16px;border-radius:8px;font-size:14px;font-weight:bold;margin:4px 6px 4px 0}
-.btn2{display:inline-block;background:#2b313d;color:#c3cade;text-decoration:none;
- padding:9px 16px;border-radius:8px;font-size:14px;margin:4px 6px 4px 0;border:1px solid #3a4252}
-.warn{background:#2a1418;border:1px solid #59232b;border-radius:12px;padding:16px;margin:14px 0}
-.warn strong{color:#ff6b78}
-.info{background:#141d2e;border:1px solid #26405e;border-radius:12px;padding:16px;margin:14px 0}
-.step{background:#141922;border-left:3px solid #4f8cff;border-radius:8px;padding:13px 15px;margin:10px 0}
-.step b{color:#7fe9dc}
-.tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:10px;
- background:#123832;color:#2ec4b6;margin-left:6px}
-code{background:#0f131b;color:#7fe9dc;padding:1px 5px;border-radius:4px;font-size:13px}
-ul{margin:8px 0 8px 20px}li{margin:6px 0}
-.term{background:#0a0d14;border:1px solid #2b3346;border-radius:10px;padding:13px;font-size:12.5px;
- font-family:monospace;color:#8f99ad;white-space:pre-wrap;line-height:1.8}
-.term b{color:#2ec4b6}.term i{color:#7fe9dc;font-style:normal}.term em{color:#ffb020;font-style:normal}
-footer{margin-top:40px;padding-top:18px;border-top:1px solid #2b3346;color:#6f7a8d;font-size:12.5px}
-.bad{background:#3a1c1c;border:1px solid #6b2b2b;color:#ffb0b0;padding:10px 14px;border-radius:8px;font-size:13px;margin:12px 0}
+:root{
+  --bg:#06080f; --bg2:#0b0f1a; --card:rgba(20,25,36,.72); --line:rgba(255,255,255,.08);
+  --txt:#e8ebf2; --sub:#8f99ad; --acc:#4f8cff; --acc2:#7b5cff; --cy:#00e5c7;
+  --dng:#ff4d5e; --ok:#2ec4b6; --warn:#ffb020;
+  --glow:0 0 26px rgba(79,140,255,.35);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg);color:var(--txt);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  line-height:1.75;overflow-x:hidden;-webkit-font-smoothing:antialiased;
+}
+body::before{
+  content:"";position:fixed;inset:0;z-index:-3;
+  background:
+    radial-gradient(1100px 700px at 12% -8%,rgba(79,140,255,.20),transparent 60%),
+    radial-gradient(900px 600px at 88% 8%,rgba(123,92,255,.16),transparent 60%),
+    radial-gradient(800px 800px at 50% 105%,rgba(0,229,199,.10),transparent 60%),
+    linear-gradient(180deg,var(--bg),var(--bg2));
+}
+body::after{
+  content:"";position:fixed;inset:0;z-index:-2;opacity:.32;pointer-events:none;
+  background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);
+  background-size:56px 56px;
+  mask-image:radial-gradient(ellipse 80% 60% at 50% 30%,#000 40%,transparent 100%);
+  -webkit-mask-image:radial-gradient(ellipse 80% 60% at 50% 30%,#000 40%,transparent 100%);
+}
+#scan{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.5;
+  background:repeating-linear-gradient(180deg,rgba(255,255,255,.022) 0 1px,transparent 1px 4px)}
+#noise{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.028;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='140' height='140' fill='%23ffffff' filter='url(%23n)'/%3E%3C/svg%3E")}
+#cursor{position:fixed;top:0;left:0;width:440px;height:440px;z-index:0;pointer-events:none;
+  transform:translate(-50%,-50%);border-radius:50%;opacity:0;transition:opacity .4s;
+  background:radial-gradient(circle,rgba(79,140,255,.14),transparent 65%)}
+#bar{position:fixed;top:0;left:0;height:2px;width:0;z-index:99;
+  background:linear-gradient(90deg,var(--acc),var(--cy));box-shadow:0 0 12px rgba(0,229,199,.7);transition:width .1s}
+.wrap{max-width:880px;margin:0 auto;padding:0 20px;position:relative;z-index:1}
+
+/* ── HERO ── */
+header{position:relative;padding:88px 0 54px;text-align:center}
+.badge{display:inline-flex;align-items:center;gap:7px;font-size:12px;letter-spacing:1.4px;
+  padding:6px 14px;border-radius:100px;color:#a9b6d6;
+  background:rgba(255,255,255,.04);border:1px solid var(--line);margin-bottom:22px}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--cy);box-shadow:0 0 10px var(--cy);
+  animation:pulse 2.2s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.22}}
+h1{font-size:clamp(30px,6.2vw,54px);line-height:1.14;font-weight:800;letter-spacing:-1.2px;
+  background:linear-gradient(96deg,#fff 8%,#9db8ff 44%,#8be9dc 72%,#b79dff 100%);
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 6px 30px rgba(79,140,255,.28))}
+.sub{color:var(--sub);font-size:clamp(14px,2.4vw,17px);margin:16px auto 0;max-width:560px}
+.stats{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:34px}
+.stat{flex:1 1 130px;min-width:118px;padding:14px 10px;border-radius:14px;
+  background:var(--card);border:1px solid var(--line);backdrop-filter:blur(14px)}
+.stat b{display:block;font-size:23px;font-weight:800;letter-spacing:-.5px;
+  background:linear-gradient(120deg,#fff,#7fe9dc);-webkit-background-clip:text;
+  background-clip:text;-webkit-text-fill-color:transparent;font-variant-numeric:tabular-nums}
+.stat span{font-size:11.5px;color:var(--sub);letter-spacing:.6px}
+
+/* ── SECTION ── */
+h2{font-size:20px;margin:52px 0 16px;display:flex;align-items:center;gap:11px;font-weight:700}
+h2::before{content:"";width:3px;height:19px;border-radius:2px;
+  background:linear-gradient(180deg,var(--acc),var(--cy));box-shadow:0 0 12px rgba(0,229,199,.55)}
+p{margin:10px 0;font-size:15px}
+.warnbox{position:relative;overflow:hidden;
+  background:linear-gradient(135deg,rgba(255,77,94,.10),rgba(255,77,94,.03));
+  border:1px solid rgba(255,77,94,.28);border-radius:16px;padding:20px 22px;margin:8px 0}
+.warnbox::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;
+  background:linear-gradient(180deg,var(--dng),transparent)}
+.warnbox strong{color:var(--dng);font-size:15px;letter-spacing:.3px}
+.warnbox p{margin-top:8px;color:#d6dae4}
+.infobox{background:linear-gradient(135deg,rgba(79,140,255,.09),rgba(0,229,199,.04));
+  border:1px solid rgba(79,140,255,.24);border-radius:16px;padding:18px 22px;margin:16px 0;font-size:14.5px}
+ul{margin:10px 0 10px 20px}li{margin:7px 0;font-size:15px}
+li b,p b{color:#cfe0ff}
+.fold summary{cursor:pointer;font-size:14px;color:#9fb2d8;user-select:none;
+  padding:4px 0;list-style:none;display:flex;align-items:center;gap:8px}
+.fold summary::-webkit-details-marker{display:none}
+.fold summary::before{content:"▸";transition:transform .25s;color:var(--acc)}
+.fold[open] summary::before{transform:rotate(90deg)}
+.fold .inner{margin-top:10px;padding-top:12px;border-top:1px dashed var(--line)}
+
+/* ── CARDS ── */
+.card{position:relative;background:var(--card);border:1px solid var(--line);border-radius:16px;
+  padding:20px;margin:14px 0;backdrop-filter:blur(16px);overflow:hidden;
+  transform-style:preserve-3d;transition:transform .35s cubic-bezier(.2,.7,.3,1),border-color .3s,box-shadow .3s}
+.card::before{content:"";position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.22),transparent)}
+.card::after{content:"";position:absolute;inset:0;border-radius:16px;pointer-events:none;opacity:0;
+  background:radial-gradient(420px circle at var(--mx,50%) var(--my,0%),rgba(79,140,255,.13),transparent 60%);
+  transition:opacity .3s}
+.card:hover::after{opacity:1}
+.card .t{font-size:17.5px;font-weight:700;margin-bottom:5px;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.card .d{color:var(--sub);font-size:14px;margin-bottom:14px;position:relative;z-index:1}
+.idx{position:absolute;right:16px;top:8px;font-size:46px;font-weight:800;
+  color:rgba(255,255,255,.045);letter-spacing:-2px;pointer-events:none}
+.tag{display:inline-block;font-size:11px;padding:3px 9px;border-radius:100px;font-weight:600;
+  background:rgba(46,196,182,.13);color:var(--ok);border:1px solid rgba(46,196,182,.25)}
+.tag.b{background:rgba(79,140,255,.13);color:#8fb0ff;border-color:rgba(79,140,255,.25)}
+.tag.o{background:rgba(255,176,32,.13);color:var(--warn);border-color:rgba(255,176,32,.28)}
+.btn{display:inline-flex;align-items:center;gap:7px;background:linear-gradient(120deg,var(--acc),var(--acc2));
+  color:#fff;text-decoration:none;padding:9px 17px;border-radius:9px;font-size:13.5px;font-weight:600;
+  box-shadow:0 4px 16px rgba(79,140,255,.3);transition:transform .2s,box-shadow .2s;position:relative;z-index:1}
+.btn:hover{transform:translateY(-1px);box-shadow:0 7px 22px rgba(79,140,255,.45)}
+.btn.gh{background:rgba(255,255,255,.06);border:1px solid var(--line);box-shadow:none;color:#c3cade}
+.btn.gh:hover{background:rgba(255,255,255,.1)}
+
+/* ── STEPS ── */
+.step{position:relative;background:var(--card);border:1px solid var(--line);border-radius:12px;
+  padding:15px 17px;margin:12px 0;backdrop-filter:blur(14px);transition:border-color .3s,transform .3s}
+.step:hover{border-color:rgba(0,229,199,.3);transform:translateX(3px)}
+.step b{color:#8fe6da;font-size:15.5px}
+.step p{margin:6px 0 0;font-size:14.5px}
+.step::before{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;border-radius:2px;
+  background:linear-gradient(180deg,var(--acc),var(--cy))}
+
+/* ── CODE ── */
+pre{background:rgba(8,11,18,.92);border:1px solid var(--line);border-radius:12px;padding:14px 16px;
+  margin:12px 0;overflow-x:auto;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  font-size:12.5px;line-height:1.8;color:#b7c1d6;box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+pre code{font-family:inherit}
+pre .cm{color:#5d6779}
+pre .kw{color:#ff9ecd}
+pre .st{color:#8fe6da}
+
+/* ── TERMINAL ── */
+.term{background:rgba(8,11,18,.92);border:1px solid var(--line);border-radius:14px;
+  padding:14px 16px;margin:18px 0;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  font-size:12.5px;line-height:1.85;box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 10px 40px rgba(0,0,0,.4)}
+.term .bar{display:flex;align-items:center;gap:6px;margin-bottom:11px}
+.term .bar i{width:10px;height:10px;border-radius:50%;background:#ff5f57;display:block}
+.term .bar i:nth-child(2){background:#febc2e}.term .bar i:nth-child(3){background:#28c840}
+.term .bar span{margin-left:auto;font-size:10.5px;color:#5d6779;letter-spacing:.5px}
+.term .l{color:var(--sub);white-space:pre-wrap;word-break:break-all;min-height:1.85em}
+.term .l b{color:var(--ok);font-weight:600}
+.term .l em{color:var(--warn);font-style:normal}
+.term .l i.p{color:var(--cy);font-style:normal}
+.cur{display:inline-block;width:7px;height:14px;background:var(--cy);vertical-align:-2px;
+  animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+
+#top{position:fixed;right:18px;bottom:18px;width:40px;height:40px;border-radius:11px;z-index:60;
+  background:rgba(20,25,36,.85);border:1px solid var(--line);color:#9fb2d8;font-size:16px;
+  display:flex;align-items:center;justify-content:center;cursor:pointer;backdrop-filter:blur(12px);
+  opacity:0;pointer-events:none;transition:opacity .3s,transform .2s,box-shadow .3s}
+#top.on{opacity:1;pointer-events:auto}
+#top:hover{transform:translateY(-2px);box-shadow:var(--glow);color:#fff}
+footer{margin-top:50px;padding-top:22px;border-top:1px solid var(--line);
+  color:#6f7a8d;font-size:12.5px;line-height:1.9}
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .7s,transform .7s}
+.reveal.in{opacity:1;transform:none}
+@media(max-width:600px){header{padding:56px 0 38px}.idx{font-size:36px}#top{right:12px;bottom:12px}}
+@media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}}
 </style>
 </head>
 <body>
+<div id="scan"></div><div id="noise"></div><div id="cursor"></div><div id="bar"></div>
 <div class="wrap">
 
-<h1>辉光安全测评台</h1>
-<div class="lead">在隔离的安卓虚拟机里跑可疑 APK —— 而不是拿你的主力机去赌。</div>
+<header>
+  <div class="badge reveal"><span class="dot"></span>隔离环境 · 断网测试 · 测完回滚</div>
+  <h1 class="reveal">辉光安全测评台</h1>
+  <p class="sub reveal">在隔离的安卓虚拟机里跑可疑 APK —— 而不是拿你的主力机去赌。</p>
+  <div class="stats reveal">
+    <div class="stat"><b data-n="3">0</b><span>官方下载源</span></div>
+    <div class="stat"><b data-n="5">0</b><span>步搭好环境</span></div>
+    <div class="stat"><b data-n="100" data-suf="%">0</b><span>真机零接触</span></div>
+  </div>
+</header>
 
-<div class="info">
-<b>本页不提供任何 APK 下载。</b>三个链接全部指向官方域名，你在自己的设备上安装。网上那些号称「一键 root 测评神器」的安装包，本身就是最大的风险源。
+<div class="warnbox reveal">
+  <strong>⚠ 先读这段，看完再动手</strong>
+  <p>把一个来源不明的 APK 直接装进日常用的手机，等于把家门钥匙交给陌生人自己挑房间。它要的可能是：</p>
+  <ul>
+    <li><b>通讯录和短信</b>——拿到就能冒充你、骗你联系人</li>
+    <li><b>账号登录态</b>——微信、QQ、支付宝的 token 本地可读，不用知道你密码就能直接登</li>
+    <li><b>短信验证码</b>——能拦截，就能改绑、能转走钱</li>
+    <li><b>无障碍权限</b>——一旦给出去，它能替你点屏幕、读屏幕，包括银行 App 里的余额</li>
+    <li><b>文件全盘</b>——相册、证件照、聊天备份，一次打包上传</li>
+  </ul>
+  <p>而且恶意样本常在<b>拿到权限那一刻才发作</b>，你卸载 App 没用，东西早就传出去了。虚拟机存在的意义是：<b>让它以为自己在真机上，其实它摸到的全是假的</b>。测完删掉整台虚拟机，宿主一点不沾。</p>
 </div>
 
-<div class="warn">
-<strong>⚠ 先读这段，看完再动手</strong>
-<p>把来源不明的 APK 直接装进日常用的手机，等于把家门钥匙交给陌生人自己挑房间。它要的可能是：</p>
-<ul>
-<li><b>通讯录和短信</b>——拿到就能冒充你、骗你联系人</li>
-<li><b>账号登录态</b>——微信、QQ、支付宝的 token 本地可读，不用知道密码就能直接登</li>
-<li><b>短信验证码</b>——能拦截，就能改绑、能转走钱</li>
-<li><b>无障碍权限</b>——一旦给出去，它能替你点屏幕、读屏幕，包括银行 App 里的余额</li>
-<li><b>文件全盘</b>——相册、证件照、聊天备份，一次打包上传</li>
+<div class="infobox reveal">
+  <b>这里不提供来路不明的「测评 APK」。</b>网上那些号称「一键 root 测评神器」「免解锁一键提权」的安装包，本身就是最大的风险源——它们要求的权限，恰好就是恶意样本最想要的那些。本页所有下载链接都指向<b>官方域名</b>，需要你自己动手的部分给的是<b>可核对的命令</b>，不是黑盒安装包。
+</div>
+
+<div class="infobox reveal" style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+  <div style="flex:1 1 260px;min-width:200px">
+    <b>🔧 配套工具：辉光 Root 工具</b>
+    <p style="margin:6px 0 0;font-size:13.5px;color:#8f99ad">四条拿到 root 的路（虚拟机内置 / Shizuku / ADB / 漏洞提权），命令可直接复制，风险标明。和本页是两件事——一个防守、一个折腾。</p>
+  </div>
+  <a class="btn" href="https://xiaoyubo000000.github.io/glowroottool/" target="_blank" rel="noopener">打开 辉光 Root 工具 ↗</a>
+</div>
+
+<h2 class="reveal">要装的三样东西</h2>
+
+<div class="card reveal"><span class="idx">01</span>
+  <div class="t">VMOS <span class="tag b">虚拟机本体</span></div>
+  <div class="d">独立的安卓虚拟空间，设置里可一键开启 Root / Magisk，你的真机不 root、不刷机。</div>
+  <a class="btn" href="https://app.vmos.com/" target="_blank" rel="noopener">↓ 打开 VMOS 官网下载</a>
+</div>
+
+<div class="card reveal"><span class="idx">02</span>
+  <div class="t">MT 管理器 <span class="tag">文件管理 + APK 逆向</span></div>
+  <div class="d">官网最新版，装进虚拟机里用。能看 APK 的 AndroidManifest、权限清单、dex，判断样本要什么权限。</div>
+  <a class="btn" href="https://mt2.cn/download/" target="_blank" rel="noopener">↓ 打开 MT 官网下载</a>
+</div>
+
+<div class="card reveal"><span class="idx">03</span>
+  <div class="t">游龙工具 <span class="tag">安全防护 / 风险巡检</span></div>
+  <div class="d">官网标注「免 Root」：广告拦截、护盾巡检、摇一摇紧急拦截这些靠无障碍 + 内置特权内核就能跑。但<b>防格机、强制停止、应用冻结</b>这类深度操作需要更高权限——真机上得额外配 Shizuku，<b>而本测评机已开 root，直接就能用满</b>。</div>
+  <a class="btn" href="https://youlong.icu/" target="_blank" rel="noopener">↓ 打开游龙官网下载</a>
+  <a class="btn gh" href="https://www.youlongtool.cn/article-howto.html" target="_blank" rel="noopener">使用指南</a>
+</div>
+
+<h2 class="reveal">五步搭好测评机</h2>
+
+<div class="step reveal">
+  <b>第 1 步 · 装 VMOS，建一台虚拟机</b>
+  <p>装上后新建一个虚拟机。系统版本选 <code>Android 7.1</code> 兼容性最好，要测新架构的样本再建一台 <code>Android 12/15</code>。内存至少给 4GB，存储留 10GB 以上。</p>
+</div>
+<div class="step reveal">
+  <b>第 2 步 · 开 Root（关键）</b>
+  <p>进虚拟机的<b>系统设置 → Root 模式</b>打开，Magisk 也在这里一键开启。样本很多行为只在拿到 root 后才暴露，不开就测不出真东西；<b>游龙的防格机 / 强停等深度功能也依赖它</b>。<b>这一步只影响虚拟机内部，真机不动。</b></p>
+</div>
+<div class="step reveal">
+  <b>第 3 步 · 立刻拍快照</b>
+  <p>干净状态拍一个快照，命名 <code>clean</code>。这是你的后悔药——测完一键回滚，环境复位，比重装快一百倍。</p>
+</div>
+<div class="step reveal">
+  <b>第 4 步 · 把 MT 管理器和游龙装进虚拟机</b>
+  <p>用 VMOS 的「导入到虚拟机」把两个 APK 传进去安装。<b>不要装在真机上</b>，MT 这种强权限工具放在隔离环境里更合适。游龙的授权文件别用你真机那份。</p>
+</div>
+<div class="step reveal">
+  <b>第 5 步 · 断网，然后丢样本进去</b>
+  <p>关掉虚拟机的网络（或直接关掉真机 WiFi）。把可疑 APK 导入虚拟机 → 用 MT 先看权限清单 → 再安装运行 → 观察它干了什么。<b>完事回滚到 clean 快照。</b></p>
+</div>
+
+<div class="term reveal">
+  <div class="bar"><i></i><i></i><i></i><span>vmos · isolated session</span></div>
+  <div id="typed"></div>
+</div>
+
+<!-- ══════════ 临时 ROOT 工具箱 ══════════ -->
+<h2 class="reveal">附：临时 Root 工具箱</h2>
+
+<div class="infobox reveal" style="border-color:rgba(255,176,32,.3);background:linear-gradient(135deg,rgba(255,176,32,.09),rgba(255,77,94,.04))">
+  <b>这一节和上文的测评流程是两件事，放一起只是因为它们都用同一套 VMOS 环境。</b><br>
+  上面五步讲的是「把可疑样本关进笼子里看」；这一节讲的是「给自己开权限玩」。前者是防守，后者是折腾——<b>动机不同，风险也不同</b>，别混着理解。
+</div>
+
+<div class="card reveal"><span class="idx">04</span>
+  <div class="t">临时 Root <span class="tag o">重启即失效</span><span class="tag b">免解 BL 锁</span></div>
+  <div class="d">给<b>想体验 root、又不敢解 BL 锁的小白</b>准备的入口。不刷机、不解锁、不改系统分区，关掉或重启就回到原状——代价是权限不持久、能力也有限。</div>
+  <a class="btn" href="#root-ways">↓ 看三种实现与风险</a>
+  <a class="btn gh" href="#root-risk">先看风险</a>
+</div>
+
+<div class="warnbox reveal">
+  <strong>⚠ 这三种方式各自的代价，选之前读完</strong>
+  <ul style="margin-top:8px">
+    <li><b>VMOS 内置 Root 模式</b>（最推荐）——它本身就是虚拟机，root 只活在虚拟系统里，<b>真机完全不碰</b>。代价：不是真机 root，部分依赖硬件的模块用不了。</li>
+    <li><b>Shizuku / 无线调试提权</b>——走系统开放的调试接口拿 shell 级权限，<b>不提权到 root</b>，重启失效。代价：能力上限明显，很多 root 专属操作做不了；而且<b>要把「无线调试」长期开着</b>，同网段设备能看见你。</li>
+    <li><b>漏洞提权（一键 root 类）</b>——利用内核漏洞临时拿 root。<b>这是三类里最凶的一类</b>：它要的权限和木马一模一样，很多打着这个旗号的包本身就是木马；漏洞在新机上往往已修补，失败还会导致重启循环。<b>本页不提供、也不建议使用任何此类安装包。</b></li>
+  </ul>
+</div>
+
+<div id="root-ways" class="step reveal">
+  <b>方式一 · VMOS 里开 Root（小白走这条）</b>
+  <p>就是上面<b>第 2 步</b>。装好 VMOS → 系统设置 → Root 模式打开。零风险、零成本、随时关掉。想玩 Magisk 模块、改系统文件、装需要 root 的 App，都在虚拟机里玩。<b>这是唯一我建议你直接上手的方式</b>。</p>
+</div>
+
+<div class="step reveal">
+  <b>方式二 · Shizuku（真机上要 shell 权限时用）</b>
+  <p>不 root，靠电脑或无线调试启动一个特权服务，给授权过的 App 发 shell 级权限。适合「只想让某个 App 多干点活」的场景，比如文件管理器访问 Android/data、备份应用数据。</p>
+<pre><code><span class="cm"># 电脑上一行启动（需要 adb 已授权）</span>
+adb shell sh /sdcard/Android/data/moe.shizuku.privileged.api/start.sh
+
+<span class="cm"># 或者：开发者选项 → 无线调试 → 配对码配对</span>
+<span class="cm"># 然后在 Shizuku 里选「通过无线调试启动」</span></code></pre>
+  <p style="margin-top:8px"><b>用完记得在 Shizuku 里停止服务，并把无线调试关掉。</b>开着等于给同网段留了扇窗。</p>
+</div>
+
+<div class="step reveal">
+  <b>方式三 · 漏洞提权 —— 为什么不给你包</b>
+  <p>这类工具要成功，必须拿到<b>和恶意软件完全相同级别的系统权限</b>。这意味着你没法从外部分辨「好意的提权工具」和「伪装的木马」，签名、界面、截图都能仿。历史上一键 root 类工具被植入后门、偷偷装应用、上传通讯录的案例反复出现。</p>
+  <p>如果你确实有研究需求，去<b>抓漏洞本身的 PoC 源码自己审、自己编</b>，而不是下载别人编译好的成品。这条线本页不跨。</p>
+</div>
+
+<div id="root-risk" class="warnbox reveal">
+  <strong>就算只是「临时」root，这五件事也不会因为重启就恢复</strong>
+  <ul style="margin-top:8px">
+    <li><b>银行、支付、DRM 类 App 会检测 root 并拒绝运行</b>，部分机型会因此烧掉 Knox 熔断标志，<b>保修和支付功能永久失效</b>。</li>
+    <li><b>系统更新可能失败或变砖</b>，临时不等于可逆，OTA 校验一乱就是重装。</li>
+    <li><b>root 权限下的一个手滑就是不可逆</b>——<code>rm -rf</code> 没有回收站。</li>
+    <li><b>任何 App 一旦拿到 root 授权，就等于拿到整机</b>。授权框别随手点「记住选择」。</li>
+    <li><b>解开 BL 锁会清空全盘数据</b>，而且很多机型解过就回不去。所谓「临时 root」的价值，正在于<b>不用走这一步</b>。</li>
+  </ul>
+</div>
+
+<div class="infobox reveal">
+  <b>给小白的一句实话：</b>如果你只是想「体验一下 root 能干什么」，<b>VMOS 里开那个开关就够了</b>——装个需要 root 的 App、改个系统文件、看看 Magisk 模块怎么装，这些在虚拟机里全都能干，而且干砸了删掉重建。<b>真机 root 是另一回事，等你把虚拟机玩明白了再决定要不要碰。</b>
+</div>
+
+<h2 class="reveal">三条红线</h2>
+<ul class="reveal">
+  <li><b>虚拟机里不要登真实账号。</b>微信、QQ、支付宝一律不登，要测就注册空号。登了真号，隔离就白做了。</li>
+  <li><b>不要把真机的照片、通讯录、文件导进去。</b>样本读到的东西越少，你越清楚它到底想干什么。</li>
+  <li><b>全程断网。</b>样本最想要的就是网络出口，断网能摁住它绝大多数窃取行为。</li>
 </ul>
-<p>恶意样本常在<b>拿到权限那一刻才发作</b>，卸载 App 没用，东西早传出去了。虚拟机的意义是：<b>让它以为自己在真机上，其实摸到的全是假的</b>。测完删掉整台虚拟机，宿主一点不沾。</p>
-</div>
 
-<h2>要装的三样东西</h2>
+<h2 class="reveal">看不出问题 ≠ 安全</h2>
+<p class="reveal">样本会检测自己是不是在模拟器里——查不到通讯录、通话记录、装的应用太少，它可能<b>直接装死不发作</b>。所以「跑起来没异常」不能当结论。真要深入，得往虚拟机里塞假联系人、假短信、装一批常见 App 的空壳，让它以为自己得手了。</p>
 
-<div class="card">
-<div class="t">① VMOS<span class="tag">虚拟机本体</span></div>
-<div class="d">独立的安卓虚拟空间，设置里可一键开启 Root / Magisk，真机不 root、不刷机。</div>
-<a class="btn" href="https://app.vmos.com/" target="_blank">↓ VMOS 官网下载</a>
-</div>
+<details class="fold reveal"><summary>进阶：为什么光「跑一遍」不够</summary>
+  <div class="inner">
+    <p>主流恶意样本启动时会做<b>环境探测</b>：读传感器数量、基站信息、已装应用列表、通话记录条数、电池温度曲线。任何一项对不上真机特征，它就进入休眠分支，什么都不做。</p>
+    <p>对策是<b>把假环境做厚</b>：批量写入联系人、短信、通话记录；装上二三十个常见 App 的空壳占住包名；伪造传感器与设备指纹。让它相信自己站在真用户手机里，才会亮出真实行为——这时候你在断网沙箱里抓到的 logcat 才有价值。</p>
+    <p>这是长期活，先把上面五步跑顺，再回头补这块。</p>
+  </div>
+</details>
 
-<div class="card">
-<div class="t">② MT 管理器<span class="tag">文件管理 + APK 逆向</span></div>
-<div class="d">官网最新版，装进虚拟机用。能看 AndroidManifest、权限清单、dex，判断样本要什么权限。</div>
-<a class="btn" href="https://mt2.cn/download/" target="_blank">↓ MT 官网下载</a>
-</div>
-
-<div class="card">
-<div class="t">③ 游龙工具<span class="tag">安全防护 / 风险巡检</span></div>
-<div class="d">官网标注「免 Root」：广告拦截、护盾巡检靠无障碍 + 内置特权内核就能跑。但<b>防格机、强制停止、应用冻结</b>需要更高权限——真机上得额外配 Shizuku，<b>而本测评机已开 root，直接能用满</b>。</div>
-<a class="btn" href="https://youlong.icu/" target="_blank">↓ 游龙官网下载</a>
-<a class="btn2" href="https://www.youlongtool.cn/article-howto.html" target="_blank">使用指南</a>
-</div>
-
-<h2>五步搭好测评机</h2>
-
-<div class="step"><b>第 1 步 · 装 VMOS，建一台虚拟机</b>
-<p>系统版本选 <code>Android 7.1</code> 兼容性最好，要测新架构样本再建一台 <code>Android 12/15</code>。内存至少 4GB，存储留 10GB 以上。</p></div>
-
-<div class="step"><b>第 2 步 · 开 Root（关键）</b>
-<p>进虚拟机<b>系统设置 → Root 模式</b>打开，Magisk 也在这里一键开启。样本很多行为只在拿到 root 后才暴露；<b>游龙的防格机 / 强停等深度功能也依赖它</b>。<b>这一步只影响虚拟机内部，真机不动。</b></p></div>
-
-<div class="step"><b>第 3 步 · 立刻拍快照</b>
-<p>干净状态拍快照，命名 <code>clean</code>。测完一键回滚，环境复位，比重装快一百倍。</p></div>
-
-<div class="step"><b>第 4 步 · 把 MT 和游龙装进虚拟机</b>
-<p>用 VMOS 的「导入到虚拟机」传进去安装。<b>不要装在真机上</b>，MT 这种强权限工具放隔离环境更合适。游龙的授权文件别用你真机那份。</p></div>
-
-<div class="step"><b>第 5 步 · 断网，然后丢样本进去</b>
-<p>关掉虚拟机网络。可疑 APK 导入 → 用 MT 先看权限清单 → 再安装运行 → 观察行为。<b>完事回滚到 clean 快照。</b></p></div>
-
-<div class="term"><i>$</i> vmos 导入可疑样本.apk
-<b>[✓]</b> 已挂载到隔离空间 /data/local/tmp/
-<i>$</i> mt2 解析 AndroidManifest
-    <em>READ_CONTACTS</em>        高危
-    <em>RECEIVE_SMS</em>          高危
-    <em>BIND_ACCESSIBILITY</em>    高危
-<i>$</i> svc wifi disable &amp;&amp; svc data disable
-<b>[✓]</b> 网络已切断，样本无出口
-<i>$</i> am start 样本主入口
-<b>[✓]</b> 行为已记录，回滚快照 clean</div>
-
-<h2>临时 Root 工具箱</h2>
-
-<div class="bad">
-<b>这一节和上面的测评流程是两件事，别混着看。</b>上面讲的是防守——把可疑样本关进笼子；这一节讲的是折腾——在自己的设备上拿 root 权限。看完测评教程直接往下跳到「三条红线」就行，不影响使用。
-</div>
-
-<p>这一节写给<b>想体验 root、但又不敢解 BL 锁的小白</b>：不想刷机、不想变砖、不想丢保修，只想看看 root 到底能干什么。下面三种做法，风险标在各自名下。</p>
-
-<div class="card">
-<div class="t">做法一 · VMOS 内置 Root<span class="tag">最推荐</span></div>
-<div class="d">就是第 2 步那个开关。虚拟机里拿到完整 root，真机一点不碰，出问题删虚拟机。<b>对「只想体验」的人来说，这个就是终点，不需要别的。</b></div>
-</div>
-
-<div class="card">
-<div class="t">做法二 · Shizuku<span class="tag">shell 级</span></div>
-<div class="d">靠系统自带 adb 通道授权，<b>不是真 root</b>——拿不到 uid 0，改不了系统分区。优点是免解锁、可随时撤销、不会熔断。MT 管理器和游龙都支持它。</div>
-</div>
-
-<div class="card">
-<div class="t">做法三 · 漏洞提权<span class="tag">不提供</span></div>
-<div class="d">网上流传的「一键 root」安装包，绝大多数是改包木马：要你关 Play 保护、要无障碍权限、要通讯录。且依赖未修补漏洞，一次 OTA 就失效，还可能留下后门卸不掉。<b>本页不提供、也不会有任何下载链接。</b></div>
-</div>
-
-<div class="warn">
-<strong>root 的代价，重启不能撤销</strong>
-<ul>
-<li><b>银行 / 支付类会拒运行。</b>多数金融 App 检测到 root 或已解锁的 bootloader 就直接退出，不是你能绕过的。</li>
-<li><b>Knox / 熔断类计数器不可逆。</b>三星刷机后保修相关标记永久改变，华为、小米的类似机制同理。</li>
-<li><b>OTA 升级可能失败甚至变砖。</b>system 分区被动过，系统更新经常卡在开机动画。</li>
-<li><b>解 BL 锁会清空全盘。</b>这是解锁动作本身的要求，不是副作用，数据先备份。</li>
-</ul>
-<p>「临时」失效的是<b>权限</b>，不是<b>后果</b>。权限可以撤回，熔断和保修记录撤不回。</p>
-</div>
-
-<div class="info">
-<b>一句实话：</b>如果你只是好奇 root 能干什么，在 VMOS 里玩就够了，零成本零风险。真要在真机上弄，等你把上面这些风险搞明白了再决定——那时候你也不需要这种教程了。
-</div>
-
-<h2>三条红线</h2>
-<ul>
-<li><b>虚拟机里不要登真实账号。</b>微信、QQ、支付宝一律不登，要测就注册空号。登了真号，隔离就白做了。</li>
-<li><b>不要把真机的照片、通讯录、文件导进去。</b>样本读到的越少，你越清楚它到底想干什么。</li>
-<li><b>全程断网。</b>样本最想要的就是网络出口，断网能摁住它绝大多数窃取行为。</li>
-</ul>
-
-<h2>看不出问题 ≠ 安全</h2>
-<p>样本会检测自己是不是在模拟器里——查不到通讯录、通话记录、装的应用太少，它可能<b>直接装死不发作</b>。「跑起来没异常」不能当结论。真要深入，得往虚拟机里塞假联系人、假短信、装一批常见 App 的空壳，让它以为自己得手了。这是进阶活，先跑通五步再说。</p>
-
-<footer>
-本页仅用于安全研究与学习。虚拟机存在理论逃逸面，宿主设备请勿存放敏感数据、不要登录主力账号。<br>
-提供的下载链接均为对应软件的官方域名；本页不托管、不修改任何第三方安装包，<b>不提供任何漏洞提权工具</b>。<br>
-游龙工具为独立第三方项目，按其自身许可证分发，与本页作者无关。
+<footer class="reveal">
+  本页仅用于安全研究与学习。虚拟机存在理论逃逸面，宿主设备请勿存放敏感数据、不要登录主力账号。<br>
+  提供的下载链接均为对应软件的官方域名，本页不托管、不修改任何第三方安装包，也不提供任何漏洞提权工具。<br>
+  临时 Root 一节仅提供可公开核对的命令与风险说明，按你自己的设备与风险承受能力自行判断。<br>
+  游龙工具为独立第三方项目，按其自身许可证分发，与本页作者无关。<br>
+  <a href="https://xiaoyubo000000.github.io/glowroottool/" target="_blank" rel="noopener" style="color:#7fe9dc">辉光 Root 工具</a> 为本页配套项目，两者独立部署、互不依赖。
 </footer>
 
 </div>
+<div id="top" title="回到顶部">↑</div>
+<script>
+/* 降级兜底：任何脚本异常都不允许页面停在空白状态 */
+function revealAllFallback(){
+  document.querySelectorAll('.reveal').forEach(el=>el.classList.add('in'));
+  const box=document.getElementById('typed');
+  if(box&&!box.children.length){
+    box.innerHTML='<div class="l"><i class="p">$ </i>vmos 导入可疑样本.apk</div>'
+      +'<div class="l"><b>[✓] 已挂载到隔离空间</b></div>'
+      +'<div class="l"><i class="p">$ </i>svc wifi disable</div>'
+      +'<div class="l"><b>[✓] 网络已切断，回滚快照 clean</b></div>';
+  }
+  const bar=document.getElementById('bar'); if(bar) bar.style.width='0%';
+}
+try{
+/* ── 光标光斑 ── */
+const c=document.getElementById('cursor');
+let tx=innerWidth/2,ty=innerHeight/2,x=tx,y=ty;
+addEventListener('mousemove',e=>{tx=e.clientX;ty=e.clientY;c.style.opacity=1},{passive:true});
+addEventListener('mouseleave',()=>c.style.opacity=0);
+(function loop(){x+=(tx-x)*.09;y+=(ty-y)*.09;c.style.transform=`translate(${x-220}px,${y-220}px)`;requestAnimationFrame(loop)})();
+
+/* ── 顶部进度条 + 返回顶部 ── */
+const bar=document.getElementById('bar'),topBtn=document.getElementById('top');
+addEventListener('scroll',()=>{
+  const h=document.documentElement;
+  bar.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%';
+  topBtn.classList.toggle('on',h.scrollTop>500);
+},{passive:true});
+topBtn.onclick=()=>scrollTo({top:0,behavior:'smooth'});
+
+/* ── 卡片磁吸倾斜 ── */
+document.querySelectorAll('.card').forEach(el=>{
+  el.addEventListener('mousemove',e=>{
+    const r=el.getBoundingClientRect(),px=(e.clientX-r.left)/r.width-.5,py=(e.clientY-r.top)/r.height-.5;
+    el.style.setProperty('--mx',(px+.5)*100+'%');el.style.setProperty('--my',(py+.5)*100+'%');
+    el.style.transform=`perspective(900px) rotateX(${(-py*5).toFixed(2)}deg) rotateY(${(px*5).toFixed(2)}deg) translateY(-3px)`;
+  });
+  el.addEventListener('mouseleave',()=>{el.style.transform='';el.style.boxShadow=''});
+});
+
+/* ── 滚动入场 + 数字滚动 ── */
+function anim(el){const t=+el.dataset.n,suf=el.dataset.suf||'';let v=0;
+  const st=Math.max(28,Math.floor(900/t));
+  const h=setInterval(()=>{v+=Math.ceil(t/st);if(v>=t){v=t;clearInterval(h)}
+    el.textContent=v.toLocaleString('en-US')+suf},16)}
+const io=new IntersectionObserver(es=>es.forEach(e=>{
+  if(e.isIntersecting){e.target.classList.add('in');
+    e.target.querySelectorAll?.('[data-n]').forEach(anim);io.unobserve(e.target)}
+}),{threshold:.12});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+/* ── 终端打字（单次播放，无循环） ── */
+const LINES=[
+  {p:'$ ',t:'vmos 导入可疑样本.apk',c:'p'},
+  {p:'',t:'[✓] 已挂载到隔离空间 /data/local/tmp/',c:'b'},
+  {p:'$ ',t:'mt2 解析 AndroidManifest',c:'p'},
+  {p:'    ',t:'READ_CONTACTS',r:'高危'},
+  {p:'    ',t:'RECEIVE_SMS',r:'高危'},
+  {p:'    ',t:'BIND_ACCESSIBILITY',r:'高危'},
+  {p:'$ ',t:'svc wifi disable && svc data disable',c:'p'},
+  {p:'',t:'[✓] 网络已切断，样本无出口',c:'b'},
+  {p:'$ ',t:'am start 样本主入口',c:'p'},
+  {p:'',t:'[✓] 行为已记录，回滚快照 clean',c:'b'}
+];
+const box=document.getElementById('typed');
+let li=0,ci=0,charTimer=null,lineTimer=null,done=false;
+function resetTimers(){clearTimeout(charTimer);clearTimeout(lineTimer)}
+function paint(){
+  const L=LINES[li];let html=L.p;
+  if(L.c==='p')html+='<i class="p">'+L.t.slice(0,ci)+'</i>';
+  else if(L.c==='b')html+='<b>'+L.t.slice(0,ci)+'</b>';
+  else html+=L.t.slice(0,ci)+(L.r?' <em>'+L.r+'</em>':'');
+  box.lastChild.innerHTML=html+(ci<L.t.length?'<span class="cur"></span>':'');
+}
+function nextLine(){
+  if(done)return;
+  li++;ci=0;
+  if(li>=LINES.length){done=true;if(box.lastChild)box.lastChild.innerHTML=box.lastChild.innerHTML.replace('<span class="cur"></span>','');return}
+  box.appendChild(document.createElement('div')).className='l';
+  const L=LINES[li],hold=(L.c==='p')?420:300;
+  lineTimer=setTimeout(tick,hold);
+}
+function tick(){
+  if(done)return;
+  const L=LINES[li];
+  if(ci<L.t.length){ci++;paint();charTimer=setTimeout(tick,13+Math.random()*20)}
+  else{paint();nextLine()}
+}
+function start(){
+  if(done||box.children.length)return;
+  box.appendChild(document.createElement('div')).className='l';
+  tick();
+}
+const tio=new IntersectionObserver(e=>{if(e[0].isIntersecting){start();tio.disconnect()}},{threshold:.5});
+tio.observe(box);
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden)resetTimers();else if(!done&&box.children.length)tick();
+});
+}catch(err){
+  /* 脚本任何一步出错，都保证内容可见 */
+  if(window.console)console.warn('glow fallback:',err);
+  revealAllFallback();
+}
+/* 双保险：4 秒后仍有元素没入场，强制显示 */
+addEventListener('load',()=>setTimeout(()=>{
+  const left=document.querySelectorAll('.reveal:not(.in)');
+  if(left.length)left.forEach(el=>el.classList.add('in'));
+},4000),{once:true});
+</script>
+<noscript><style>.reveal{opacity:1!important;transform:none!important}</style></noscript>
 </body>
 </html>
